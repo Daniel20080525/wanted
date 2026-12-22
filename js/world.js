@@ -1,6 +1,6 @@
 // 城市：街道、房子、車子、總統府、天空與每一關的天色
 import * as THREE from "three";
-import { merge, box, sph, cyl, canvasTex, rnd } from "./shape.js?v=4";
+import { merge, box, sph, cyl, canvasTex, rnd } from "./shape.js?v=5";
 
 export const solids = [];            // 擋路的方塊 {x0,z0,x1,z1,h}
 const walks = [];                    // 人行道（比馬路高 12 公分）

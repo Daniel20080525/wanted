@@ -1,6 +1,6 @@
 // 人物：關節骨架、外型、表情、動作
 import * as THREE from "three";
-import { merge, box, cap, sph, cyl, canvasTex } from "./shape.js?v=4";
+import { merge, box, cap, sph, cyl, canvasTex } from "./shape.js?v=5";
 
 const ramp = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat); ramp.needsUpdate = true;
 const bodyMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp });

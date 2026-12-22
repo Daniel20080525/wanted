@@ -1,7 +1,7 @@
 // 多人連線：玩家的瀏覽器直接互連（PeerJS / WebRTC），房主負責計算敵人
 // 房號 = 房主的連線代號；快速匹配 = 依序找公開房，找不到就自己開一間
 const PRE = "wqtj1-", MAX = 4, LOCAL = new URLSearchParams(location.search).get("net") === "local";
-export const net = { mode: null, id: null, name: "", code: "", pub: false, playing: false, players: [], max: MAX, on: () => { }, muted: new Set(), micOn: false, last: 0 };
+export const net = { mode: null, id: null, name: "", code: "", pub: false, playing: false, players: [], df: 2, max: MAX, on: () => { }, muted: new Set(), micOn: false, last: 0 };
 let peer = null, up = null, conns = new Map(), beat = 0, stream = null, outs = new Map(), auds = new Map(), lib = null;
 
 // 測試用：同一台電腦的分頁互連
@@ -25,19 +25,19 @@ async function host(id, code, pub) {
   peer = await open(PRE + id); common(); Object.assign(net, { mode: "host", code, pub, playing: false, players: [{ id: net.id, name: net.name, slot: 0, mic: false }] });
   peer.on("connection", (c) => { c.last = performance.now();
     c.on("data", (m) => { c.last = performance.now(); if (!m || typeof m.t !== "string") return; const me = net.players.find((p) => p.id === c.peer);
-      if (m.t === "hi") { if (me) return; if (net.players.length >= MAX) { c.send({ t: "full" }); setTimeout(() => c.close(), 400); return; } const slot = [0, 1, 2, 3].find((s) => !net.players.some((p) => p.slot === s)), name = clean(m.name, 8) || "玩家"; conns.set(c.peer, c); net.players.push({ id: c.peer, name, slot, mic: false }); c.send({ t: "welcome", id: c.peer, code: net.code, pub: net.pub, p: net.players }); roster(); net.on({ t: "join", id: c.peer, name }); return; }
+      if (m.t === "hi") { if (me) return; if (net.players.length >= MAX) { c.send({ t: "full" }); setTimeout(() => c.close(), 400); return; } const slot = [0, 1, 2, 3].find((s) => !net.players.some((p) => p.slot === s)), name = clean(m.name, 8) || "玩家"; conns.set(c.peer, c); net.players.push({ id: c.peer, name, slot, mic: false }); c.send({ t: "welcome", df: net.df, id: c.peer, code: net.code, pub: net.pub, p: net.players }); roster(); net.on({ t: "join", id: c.peer, name }); return; }
       if (!me || m.t === "hb") return; if (m.t === "chat") { const x = clean(m.x, 60); if (!x || c.last - (c.ct || 0) < 400) return; c.ct = c.last; m = { t: "chat", id: c.peer, x }; net.all(m); } else if (m.t === "mic") { me.mic = !!m.on; roster(); return; } else if (m.rl) for (const [k, q] of conns) if (k !== c.peer) q.send({ ...m, from: c.peer }); net.on({ ...m, from: c.peer }); });
     c.on("close", () => drop(c.peer)); });
 }
 function join(id) { // 回傳 ok / full / none
   return new Promise((res) => { let done = false; const c = peer.connect(PRE + id, { reliable: true, serialization: "json" }), end = (r) => { if (done) return; done = true; clearTimeout(t); peer.off?.("error", er); if (r !== "ok") try { c.close(); } catch { } res(r); }, er = (e) => { if (e.type === "peer-unavailable") end("none"); else if (!done && e.type !== "network") end("fail"); }, t = setTimeout(() => end("fail"), 11000); peer.on("error", er);
     c.on("open", () => c.send({ t: "hi", name: net.name }));
-    c.on("data", (m) => { net.last = performance.now(); if (!m || typeof m.t !== "string") return; if (m.t === "full") return end("full"); if (m.t === "welcome") { up = c; common(); Object.assign(net, { mode: "client", code: m.code, pub: m.pub, playing: false, players: m.p }); end("ok"); net.on({ t: "ros" }); callAll(); return; } if (up !== c || m.t === "hb") return; if (m.t === "ros") { const old = net.players; net.players = m.p; for (const o of old) if (!m.p.some((p) => p.id === o.id)) { hush(o.id); net.on({ t: "left", id: o.id, name: o.name }); } net.on({ t: "ros" }); callAll(); return; } net.on(m); });
+    c.on("data", (m) => { net.last = performance.now(); if (!m || typeof m.t !== "string") return; if (m.t === "full") return end("full"); if (m.t === "welcome") { up = c; common(); Object.assign(net, { mode: "client", code: m.code, pub: m.pub, df: m.df === 3 ? 3 : 2, playing: false, players: m.p }); end("ok"); net.on({ t: "ros" }); callAll(); return; } if (up !== c || m.t === "hb") return; if (m.t === "ros") { const old = net.players; net.players = m.p; for (const o of old) if (!m.p.some((p) => p.id === o.id)) { hush(o.id); net.on({ t: "left", id: o.id, name: o.name }); } net.on({ t: "ros" }); callAll(); return; } net.on(m); });
     c.on("close", () => { if (up === c) lost("房主離開了房間"); else end("fail"); }); });
 }
 export async function createRoom() { leave(); for (let i = 0; i < 6; i++) { const code = String(1000 + Math.random() * 9000 | 0); try { await host("r" + code, code, false); return; } catch (e) { if (e.type !== "unavailable-id") throw e; } } throw new Error("開房失敗，請再試一次"); }
 export async function joinRoom(code) { leave(); peer = await open(); const r = await join("r" + code); if (r === "ok") return; leave(); throw new Error(r === "full" ? "房間滿了（最多 4 人）" : r === "none" ? "找不到這個房號" : "連不上房主，可能是其中一方的網路擋住了直接連線"); }
-export async function quickMatch(say) { leave(); peer = await open(); for (let n = 1; n <= 12; n++) { say(`正在找公開房間…（${n}）`); const r = await join("p" + n); if (r === "ok") return; if (r === "none") { try { const old = peer; await host("p" + n, "公開 " + n, true); old.destroy(); return; } catch (e) { if (e.type !== "unavailable-id") throw e; if (peer.destroyed) peer = await open(); if (await join("p" + n) === "ok") return; } } } leave(); throw new Error("現在的公開房間都滿了，請稍後再試"); }
+export async function quickMatch(say) { leave(); peer = await open(); for (let n = 1; n <= 12; n++) { say(`正在找公開房間…（${n}）`); const r = await join("p" + net.df + n); if (r === "ok") return; if (r === "none") { try { const old = peer; await host("p" + net.df + n, "公開 " + n, true); old.destroy(); return; } catch (e) { if (e.type !== "unavailable-id") throw e; if (peer.destroyed) peer = await open(); if (await join("p" + net.df + n) === "ok") return; } } } leave(); throw new Error("現在的公開房間都滿了，請稍後再試"); }
 export function leave() { clearInterval(beat); setMic(false); const p = peer; net.mode = null; net.playing = false; net.players = []; net.muted.clear(); for (const k of [...auds.keys()]) hush(k); up = null; conns = new Map(); peer = null; try { p?.destroy(); } catch { } }
 net.all = (m) => { for (const c of conns.values()) if (c.open) c.send(m); };
 net.to = (id, m) => { const c = conns.get(id); if (c?.open) c.send(m); };

@@ -35,7 +35,7 @@ body:not(.touch) #stick{display:none}body.menu .play,body.menu #stick,body.menu 
 </style>
 <div id="hurt" class="hud"></div><div id="nums" class="hud" style="inset:0;overflow:hidden"></div>
 <div class="play"><div id="me" class="hud"><div class="bar" id="hp"><i></i><i></i></div><div class="bar" id="rg"><i style="display:none"></i><i></i></div><div id="st"></div><div id="wp"></div><button id="cash"></button></div>
-<div id="boss" class="hud" hidden><div id="bn" class="big"></div><div class="bar"><i></i><i></i></div><div id="bp"><i></i></div></div>
+<div id="boss" class="hud" hidden><div id="bn" class="big"></div><div class="bar"><i></i><i></i></div><div id="bp"><s><i></i></s><s><i></i></s><s><i></i></s></div><div id="bt"></div></div>
 <div id="goal" class="hud"></div><div id="combo" class="hud big"></div><div id="edge" class="hud" hidden></div><div id="say" class="hud"></div></div>
 <div id="ban" class="hud"><div><b class="big"></b><span></span></div></div>
 <div id="stick"><i></i></div><div id="btns"><button id="bP" data-k="J"><b>拳</b><i></i></button><button id="bK" data-k="K"><b>重踢</b><i></i></button><button id="bD" data-k="空白"><b>翻滾</b><i></i></button><button id="bU" data-k="L"><b>必殺</b><i></i></button><button id="bG" data-k="I" hidden><b>手槍</b><i></i></button><button id="bS" data-k="Q" hidden><b>換槍</b></button></div><button id="menu" aria-label="暫停">❚❚</button>
@@ -46,6 +46,8 @@ body:not(.touch) #stick{display:none}body.menu .play,body.menu #stick,body.menu 
 #ov .card{width:min(210px,42vw);padding:18px 14px;background:var(--paper);color:var(--ink);transform:none;text-align:left;border-bottom:7px solid var(--red)}#ov .card b{display:block;font-size:24px}#ov .card span{font-weight:500;font-size:15px}#ov .keys{font-size:14px;opacity:.9}
 </style>
 <style>
+#boss #bp{display:flex;gap:5px;height:9px;background:none;margin:4px 4% 0}#bp s{flex:1;background:#000a;border:1px solid #fff8;overflow:hidden}#bp s:last-child i{background:#ff8a30}#bt{font-size:14px;color:#ffb060;min-height:20px}
+#ov.dif .card{width:min(178px,42vw);padding:12px}#ov.dif .card span{font-size:14px}#ov .card.hell{background:#3a0c0c;color:var(--paper);border-color:#ff3a20}#ov .seg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#ov .seg button{min-height:42px;padding:6px 16px;font-size:15px}
 #cash{pointer-events:auto;margin-top:6px;padding:5px 14px;min-height:32px;background:#1a1310c8;border-left:4px solid var(--gold);color:var(--gold);font-weight:900;font-size:16px}
 #bS{right:178px;bottom:150px;width:46px;height:46px;background:#1a1310d0!important;font-size:13px!important}
 .tag{position:absolute;left:0;top:0;text-align:center;font-size:14px;text-shadow:0 1px 3px #000,0 0 3px #000}.tag i{display:block;width:54px;height:6px;margin:1px auto;background:#000a}.tag u{display:block;height:100%;background:#4fd05a;transform-origin:left}
@@ -62,6 +64,6 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);borde
 <div id="chat" hidden><div id="clog"></div><div class="cb"><button id="cbtn">打字</button><button id="mic">麥克風 關</button></div><form id="cform" hidden><input id="cin" maxlength="60" placeholder="輸入訊息" autocomplete="off" enterkeyhint="send"><div id="quick"><button type="button" data-q="上！">上！</button><button type="button" data-q="救我">救我</button><button type="button" data-q="快退">快退</button><button type="button" data-q="打頭目">打頭目</button></div></form></div>
 <div id="ov"><h1 class="big">全城通緝</h1><p id="ld">城市建造中……</p><div class="row" id="go"></div><p class="keys" id="kh"></p></div>
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
-<script type="module" src="./js/game.js?v=4"></script>
+<script type="module" src="./js/game.js?v=5"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>
