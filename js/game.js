@@ -1,11 +1,11 @@
 // 全城通緝：戰鬥、敵人、頭目、關卡、操作
 import * as THREE from "three";
-import { Fighter, weaponGeo, POSE as P } from "./fighter.js?v=3";
-import { buildWorld, pushOut, clip, wayTo, groundY } from "./world.js?v=3";
-import { initAudio, sfx, snd, setSound } from "./audio.js?v=3";
-import { cyl, sph } from "./shape.js?v=3";
-import { net, leave } from "./net.js?v=3";
-import { initMenu, multi, lobby, board, addScore, dock, line, social, typing, openChat, peopleBox, myName } from "./menu.js?v=3";
+import { Fighter, weaponGeo, POSE as P } from "./fighter.js?v=4";
+import { buildWorld, pushOut, clip, wayTo, groundY } from "./world.js?v=4";
+import { initAudio, sfx, snd, setSound } from "./audio.js?v=4";
+import { cyl, sph } from "./shape.js?v=4";
+import { net, leave } from "./net.js?v=4";
+import { initMenu, multi, lobby, board, addScore, dock, line, social, typing, openChat, peopleBox, myName } from "./menu.js?v=4";
 
 const $ = (i) => document.getElementById(i), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), R = Math.random, pick = (a) => a[R() * a.length | 0];
 const turn = (a, b) => { let d = (b - a) % 6.28319; if (d > Math.PI) d -= 6.28319; if (d < -Math.PI) d += 6.28319; return d; };

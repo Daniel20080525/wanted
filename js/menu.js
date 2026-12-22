@@ -1,7 +1,7 @@
 // 大廳、聊天、語音按鈕、排行榜
-import { net, createRoom, joinRoom, quickMatch, leave, setMic, toggleMute, cleanText } from "./net.js?v=3";
+import { net, createRoom, joinRoom, quickMatch, leave, setMic, toggleMute, cleanText } from "./net.js?v=4";
 // 全球排行榜：填入 Firebase Realtime Database 的網址就會啟用；空白時只記錄在這台裝置
-export const BOARD_URL = "";
+export const BOARD_URL = "https://dniel-870c6-default-rtdb.asia-southeast1.firebasedatabase.app";
 const $ = (i) => document.getElementById(i), get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 export const myName = () => net.name ||= cleanText(get("wanted_name", ""), 8) || "玩家" + (100 + Math.random() * 900 | 0);
@@ -14,7 +14,7 @@ const valid = (r) => r && Number.isFinite(r.s) && r.s >= 0 && r.s < 1e7;
 export async function addScore(r) { if (r.s <= 0) return; r = { n: myName(), s: Math.round(r.s), t: Math.round(r.t), g: r.g, m: r.m, d: Date.now() }; put("wanted_board", [...get("wanted_board", []), r].filter(valid).sort((a, b) => b.s - a.s).slice(0, 30)); if (BOARD_URL) try { await fetch(BOARD_URL.replace(/\/$/, "") + "/scores.json", { method: "POST", body: JSON.stringify(r) }); } catch { } }
 export async function board(world = !!BOARD_URL) {
   H.ov("排行榜", world ? "全球前 30 名" : BOARD_URL ? "這台裝置的紀錄" : "目前記錄這台裝置上的成績", [["返回", H.title], ...(BOARD_URL ? [[world ? "看我的紀錄" : "看全球", () => board(!world), "s"]] : [])]);
-  const box = el("div", "tbl", world ? "讀取中……" : ""); $("ov").querySelector("p").after(box); let L = get("wanted_board", []);
+  const box = el("div", "tbl", world ? "讀取中……" : ""); $("ov").querySelector("p").after(nameBox(), box); $("ov").querySelector(".keys").textContent = BOARD_URL ? "每次破關或倒下都會自動上傳分數。這裡的名字大家都看得到，請不要用真名。" : ""; let L = get("wanted_board", []);
   if (world) try { const j = await (await fetch(BOARD_URL.replace(/\/$/, "") + '/scores.json?orderBy="s"&limitToLast=30')).json(); L = Object.values(j || {}); } catch { box.textContent = "讀不到全球排行榜，請稍後再試"; return; }
   L = L.filter(valid).sort((a, b) => b.s - a.s).slice(0, 30); box.textContent = ""; if (!L.length) { box.textContent = "還沒有紀錄，打一場就會出現在這裡"; return; }
   const row = (a, c) => { const r = el("div", c); for (const x of a) r.append(el("span", "", x)); box.append(r); }; row(["名次", "名字", "分數", "打到", "時間"], "h"); L.forEach((r, i) => row([i + 1, cleanText(r.n, 8) + (r.m > 1 ? `（${r.m | 0} 人）` : ""), r.s.toLocaleString(), STG[r.g] || "-", fmt(r.t || 0)], i < 3 ? "top" : ""));
