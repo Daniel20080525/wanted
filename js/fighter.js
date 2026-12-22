@@ -64,6 +64,12 @@ const WEAPON = {
   knife: () => [[box(.03, .16, .04), 0x111111, [0, -.04, 0]], [box(.012, .3, .05), 0xd8e4ee, [0, -.26, .005]]],
   rifle: () => [[box(.06, .5, .1), 0x1d2024, [0, -.22, 0]], [cyl(.016, .016, .42, 6), 0x0e1012, [0, -.62, .015]], [box(.05, .1, .2), 0x2a2d32, [0, -.24, -.13], [.25, 0, 0]], [box(.055, .28, .12), 0x3b2a1c, [0, .12, -.03]], [cyl(.02, .02, .16, 6), 0x0a0a0a, [0, -.25, .08]]],
   cane: () => [[cyl(.018, .015, .95, 8), 0x2a1710, [0, -.38, 0]], [sph(.05, 10, 8), 0xf0c040, [0, .1, 0]]],
+  pipe: () => [[cyl(.034, .034, .95, 10), 0x9fb0bc, [0, -.42, 0]], [cyl(.055, .055, .12, 10), 0xc05a2a, [0, -.86, 0]], [cyl(.04, .04, .2, 8), 0x1c1c22, [0, 0, 0]]],
+  katana: () => [[box(.014, .95, .05), 0xeaf4ff, [0, -.62, 0]], [box(.006, .95, .012), 0x7fe8ff, [0, -.62, .03]], [cyl(.07, .07, .02, 12), 0xf0c040, [0, -.13, 0]], [cyl(.024, .024, .3, 8), 0x8a1a2a, [0, .02, 0]]],
+  pistol: () => [[box(.05, .3, .07), 0x2a2e36, [0, -.18, .02]], [box(.045, .08, .16), 0x15171b, [0, -.03, -.05], [.2, 0, 0]]],
+  smg: () => [[box(.06, .4, .09), 0x23262d, [0, -.2, .01]], [cyl(.016, .016, .16, 6), 0x0e1012, [0, -.46, .02]], [box(.045, .07, .28), 0x15171b, [0, -.2, -.15]]],
+  shotgun: () => [[cyl(.03, .03, .75, 8), 0x23262d, [0, -.42, .03]], [cyl(.026, .026, .5, 8), 0x3a3e46, [0, -.4, -.03]], [box(.065, .2, .08), 0x8a5028, [0, -.42, -.02]], [box(.05, .34, .1), 0x8a5028, [0, .12, -.03]]],
+  rocket: () => [[cyl(.09, .09, 1.05, 12), 0x5b6b3a, [0, -.2, .08]], [cyl(.13, .09, .16, 12), 0x3f4a28, [0, .36, .08]], [new THREE.ConeGeometry(.085, .26, 12), 0xe23a24, [0, -.82, .08], [Math.PI, 0, 0]], [box(.05, .08, .16), 0x15171b, [0, -.05, -.05]]],
   bat: () => [[cyl(.052, .024, .85, 10), 0xc98f4a, [0, -.42, 0]], [cyl(.032, .032, .04, 8), 0x7a4a1e, [0, .02, 0]]],
 };
 const geoCache = {};
@@ -110,7 +116,7 @@ function geos(id) {
   return geoCache[id] = G;
 }
 for (const k in WEAPON) geoCache["w_" + k] = null;
-const weaponGeo = (k) => geoCache["w_" + k] ||= merge(WEAPON[k]());
+export const weaponGeo = (k) => geoCache["w_" + k] ||= merge(WEAPON[k]());
 let shieldGeo;
 
 // ---- 姿勢：每個數字是一個關節角度 ----
@@ -131,6 +137,7 @@ export const POSE = {
   charge: g({ sx: .75, ax: -.8, ae: -2, bx: -.8, be: -2, lx: -.7, rx: .6, tw: .4 }), call: mk({ bx: -2.6, bo: .1, be: -.1, ax: -.2, sx: -.1, hx: -.2 }), throw0: g({ bx: -2.8, be: -1.2, tw: -.8, sx: -.2 }), throw: g({ bx: -1, be: -.1, tw: .8, sx: .4 }),
   laser: mk({ ax: -1.5, ao: .0, ae: -.05, bx: -1.5, bo: .0, be: -.05, sx: .1, lx: -.4, lk: .4, rx: .4, rk: .3, hy: -.08 }),
   dash: g({ hy: -.35, sx: .7, lx: -1.1, lk: 1.5, rx: .5, rk: 1.2, ax: .5, bx: .5, ae: -.7, be: -.7 }),
+  tuck: mk({ sx: 1.25, hx: .7, ax: -1.5, ao: .1, ae: -1.6, bx: -1.5, bo: .1, be: -1.6, lx: -2.15, lk: 2.35, rx: -2, rk: 2.3 }), shoot: g({ tw: .15, bx: -1.5, bo: -.12, be: -.06, ax: -1.25, ao: -.45, ae: -.7, sx: .05, hx: 0, lx: -.35, rx: .35 }),
   hurtA: mk({ sx: -.4, hx: -.5, tw: .6, ax: -.4, ao: .7, bx: -.2, bo: .6, lx: -.2, lk: .3, rx: .3, rk: .4 }), hurtB: mk({ sx: .7, hx: .4, tw: -.4, ax: -.7, ao: .2, ae: -1.2, bx: -.7, be: -1.2, lx: -.3, lk: .5, hy: -.12 }),
   dizzy: mk({ sx: .45, hx: .3, ax: 0, bx: 0, lk: .4, lx: -.2, rk: .4, rx: -.2, hy: -.08 }),
   air: mk({ sx: -.3, ax: -1.4, ao: .8, bx: -1.4, bo: .8, lx: -.8, lk: .4, rx: -.5, rk: .7, fall: -1.1 }), lie: mk({ fall: -Math.PI / 2, ax: -.2, ao: 1, bx: .1, bo: .9, lx: -.05, lo: .2, ro: .25, lk: .1, hx: -.1 }),
@@ -190,6 +197,12 @@ export class Fighter {
     B.a.rotation.set(v[5], 0, v[6]); B.ae.rotation.x = v[7]; B.b.rotation.set(v[8], 0, -v[9]); B.be.rotation.x = v[10];
     B.l.rotation.set(v[11], 0, v[12]); B.lk.rotation.x = v[13]; B.r.rotation.set(v[14], 0, -v[15]); B.rk.rotation.x = v[16];
     this.body.rotation.x = v[17]; this.body.position.y = lying * .17 * this.s; this.body.position.z = lying * .85 * this.s;
+    if (this.roll) { // 翻滾：轉一圈，並讓身體最低的部位剛好貼著地面
+      const a = this.roll * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), h = B.hips.position.y, pts = [[h, 0, .15], [h + .04 + Math.cos(v[3]) * .3, Math.sin(v[3]) * .3, .19], [h + .04 + Math.cos(v[3]) * .68, Math.sin(v[3]) * .68, .18]];
+      for (const [x, k] of [[v[11], v[13]], [v[14], v[16]]]) { const y = h - .03 - .42 * Math.cos(x), z = -.42 * Math.sin(x); pts.push([y, z, .08], [y - .42 * Math.cos(x + k), z - .42 * Math.sin(x + k), .06]); }
+      let low = 9; for (const [y, z, r] of pts) low = Math.min(low, y * ca - z * sa - r);
+      this.body.rotation.x += a; this.body.position.y = -low * this.s; this.body.position.z -= .42 * this.s * sa;
+    }
   }
   dispose() { this.root.removeFromParent(); }
 }
