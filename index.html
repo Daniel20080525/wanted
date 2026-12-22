@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>全城通緝</title>
+<meta name="claude:search" content="3D 街頭格鬥動作遊戲。玩家在虛構城市裡揍路人引來警察，一路打過警察局長、軍人上校、特種兵指揮官、四星上將，最後挑戰總統。有出拳、重踢、閃避、必殺四個攻擊鍵，手機觸控、鍵盤和手把都能玩。類似清版過關格鬥遊戲。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon180.png">
+<meta name="theme-color" content="#140c0a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="全城通緝">
+<style>
+:root{color-scheme:dark;--red:#e23a24;--gold:#ffc53a;--paper:#fff3dc;--ink:#1a1310;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b3a4a;color:var(--paper);font:700 16px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}button{font:inherit;color:inherit;border:0;cursor:pointer}
+.hud{position:fixed;pointer-events:none;z-index:3}.big{font-weight:900;font-style:italic}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<style>
+#me{left:calc(14px + var(--l));top:calc(12px + var(--t));width:min(300px,26vw)}
+.bar{height:16px;background:#0009;border:2px solid var(--paper);transform:skewX(-14deg);position:relative;overflow:hidden}.bar i{position:absolute;inset:0;transform-origin:left;background:#fff}.bar i+i{background:#4fd05a}
+#rg{height:9px;margin-top:4px;width:78%}#rg i+i{background:var(--gold)}#rg.full i+i{animation:p .5s infinite alternate}@keyframes p{to{background:#fff}}
+#st{margin-top:5px;font-size:20px;letter-spacing:2px;color:#0008;text-shadow:none}#st b{color:var(--gold);text-shadow:0 2px 0 #0008}#wp{font-size:14px;text-shadow:0 1px 3px #000}
+#boss{left:50%;top:calc(12px + var(--t));transform:translateX(-50%);width:min(480px,40vw);text-align:center;text-shadow:0 2px 4px #000}#boss .bar{height:18px}#boss .bar i+i{background:var(--red)}#boss.el .bar i+i{background:#f0a020}#bn{font-size:17px}#bp{height:5px;background:#0008;margin:3px 8% 0;transform:skewX(-14deg)}#bp i{display:block;height:100%;background:#7fd8ff;transform-origin:left}
+#goal{right:calc(74px + var(--r));top:calc(14px + var(--t));text-align:right;text-shadow:0 2px 4px #000;font-size:15px;max-width:26vw}
+#menu{position:fixed;right:calc(14px + var(--r));top:calc(12px + var(--t));width:46px;height:46px;background:#0008;z-index:6;font-size:18px;border-radius:8px}
+#combo{right:calc(26px + var(--r));top:26%;text-align:right;font-size:46px;line-height:1;color:var(--gold);text-shadow:0 3px 0 #7a2010,0 5px 12px #000;opacity:0;transition:opacity .2s}#combo small{display:block;font-size:16px;color:var(--paper)}
+#ban{left:0;right:0;top:19%;opacity:0;transition:opacity .25s;z-index:5}#ban div{width:100%;padding:7px 8px;text-align:center;background:linear-gradient(90deg,#0000 12%,#d02a18e0 32%,#d02a18e0 68%,#0000 88%)}#ban b{display:block;font-size:clamp(24px,4.2vw,44px);line-height:1.1}#ban span{font-size:clamp(14px,2.2vw,20px)}
+#say{left:50%;bottom:calc(18px + var(--b));transform:translateX(-50%);max-width:min(520px,46vw);background:#120c0ae0;padding:9px 16px;border-left:5px solid var(--gold);opacity:0;transition:opacity .2s;font-weight:500}#say b{color:var(--gold);margin-right:8px}
+.dn{position:absolute;left:0;top:0;font-size:22px;font-style:italic;font-weight:900;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;will-change:transform}.dn.y{color:var(--gold);font-size:32px}.dn.r{color:#ff6a50}.dn.g{color:#7dff8a}.dn.b{color:#8fdcff;font-size:26px}
+#edge{width:0;height:0;border:12px solid transparent;border-bottom:20px solid #ff4a30;border-top:0;left:0;top:0;filter:drop-shadow(0 0 4px #000)}#hurt{inset:0;box-shadow:inset 0 0 120px 30px #d01808;opacity:0}
+#stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid #fff6;background:#0003;z-index:4;pointer-events:none;left:calc(30px + var(--l));bottom:calc(28px + var(--b))}#stick i{position:absolute;left:34px;top:34px;width:52px;height:52px;border-radius:50%;background:#fff9}
+#btns{position:fixed;right:calc(14px + var(--r));bottom:calc(14px + var(--b));width:220px;height:200px;z-index:4}#btns button{position:absolute;border-radius:50%;background:#1a1310b8;border:3px solid var(--paper);display:grid;place-items:center;line-height:1.05;touch-action:none;font-size:17px;font-weight:900}#btns button.on{transform:scale(.9);filter:brightness(1.5)}
+#bP{right:0;bottom:0;width:96px;height:96px;background:#d8301cd8!important;font-size:25px!important}#bK{right:104px;bottom:2px;width:74px;height:74px;background:#d9801cd0!important}#bD{right:92px;bottom:86px;width:68px;height:68px;background:#2a6aa8d0!important}#bU{right:8px;bottom:108px;width:74px;height:74px;opacity:.45}#bU.rdy{opacity:1;background:var(--gold)!important;color:var(--ink);box-shadow:0 0 22px var(--gold)}
+body:not(.touch) #stick,body:not(.touch) #btns{display:none}body.menu .play,body.menu #stick,body.menu #btns,body.menu #menu{display:none}
+@media(max-aspect-ratio:1/1){#boss{top:calc(92px + var(--t));width:88vw}#goal{top:calc(66px + var(--t));right:14px;max-width:44vw}#combo{top:24%}#say{bottom:calc(230px + var(--b));max-width:90vw;width:90vw}#me{width:58vw}}
+@media(max-height:430px){#btns{transform:scale(.86);transform-origin:bottom right}#combo{font-size:36px;top:22%}}
+</style>
+<div id="hurt" class="hud"></div><div id="nums" class="hud" style="inset:0;overflow:hidden"></div>
+<div class="play"><div id="me" class="hud"><div class="bar" id="hp"><i></i><i></i></div><div class="bar" id="rg"><i style="display:none"></i><i></i></div><div id="st"></div><div id="wp"></div></div>
+<div id="boss" class="hud" hidden><div id="bn" class="big"></div><div class="bar"><i></i><i></i></div><div id="bp"><i></i></div></div>
+<div id="goal" class="hud"></div><div id="combo" class="hud big"></div><div id="edge" class="hud" hidden></div><div id="say" class="hud"></div></div>
+<div id="ban" class="hud"><div><b class="big"></b><span></span></div></div>
+<div id="stick"><i></i></div><div id="btns"><button id="bP">拳</button><button id="bK">重踢</button><button id="bD">閃避</button><button id="bU">必殺</button></div><button id="menu" aria-label="暫停">❚❚</button>
+<style>
+#ov{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(18px + var(--t)) calc(24px + var(--r)) calc(18px + var(--b)) calc(max(24px,6vw) + var(--l));background:linear-gradient(90deg,#140c0aeb 0 34%,#140c0a00 74%);overflow:auto;touch-action:pan-y}#ov.dim{background:#140c0ad8;align-items:center;text-align:center}
+#ov h1{margin:0;font-size:clamp(50px,11vw,118px);line-height:.95;color:var(--paper);transform:skewX(-8deg);transform-origin:left;text-shadow:5px 5px 0 var(--red)}#ov.dim h1{font-size:clamp(36px,7vw,70px);transform:none}#ov p{margin:0;max-width:30em;font-weight:500}
+#ov .row{display:flex;flex-wrap:wrap;gap:12px}#ov.dim .row{justify-content:center}#ov button{min-height:50px;padding:10px 26px;background:var(--red);font-size:19px;font-weight:900;transform:skewX(-8deg)}#ov button.s{background:#fff2;font-size:16px}#ov button:focus-visible{outline:3px solid var(--gold)}
+#ov .card{width:min(210px,42vw);padding:18px 14px;background:var(--paper);color:var(--ink);transform:none;text-align:left;border-bottom:7px solid var(--red)}#ov .card b{display:block;font-size:24px}#ov .card span{font-weight:500;font-size:15px}#ov .keys{font-size:14px;opacity:.9}
+</style>
+<div id="ov"><h1 class="big">全城通緝</h1><p id="ld">城市建造中……</p><div class="row" id="go"></div><p class="keys" id="kh"></p></div>
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
+<script type="module" src="./js/game.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body></html>
