@@ -1,6 +1,6 @@
 // 人物：關節骨架、外型、表情、動作
 import * as THREE from "three";
-import { merge, box, cap, sph, cyl, canvasTex } from "./shape.js";
+import { merge, box, cap, sph, cyl, canvasTex } from "./shape.js?v=3";
 
 const ramp = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat); ramp.needsUpdate = true;
 const bodyMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp });
@@ -11,6 +11,9 @@ const redMat = new THREE.MeshBasicMaterial({ color: 0xff5040 });
 const SK = [0xf0c39c, 0xd9a273, 0xa8714a, 0xffd6b5];
 export const LOOK = {
   hero: { skin: 0xe8b48a, top: 0xc8321f, arm: 0xc8321f, leg: 0x2b3548, shoe: 0xf2f2f2, hair: 0x1c1512, hat: "spike", gear: "hoodie", w: 1.06 },
+  hero1: { skin: 0xd9a273, top: 0x2468c8, arm: 0x2468c8, leg: 0x3a3128, shoe: 0xf2f2f2, hair: 0x3a2010, hat: "cap", gear: "hoodie", w: 1.06 },
+  hero2: { skin: 0xa8714a, top: 0x2f9a4a, arm: 0x2f9a4a, leg: 0x24262e, shoe: 0xf2c53a, hair: 0x100c0a, hat: "bun", gear: "hoodie", w: 1 },
+  hero3: { skin: 0xffd6b5, top: 0x8a3ac0, arm: 0x8a3ac0, leg: 0x1d2030, shoe: 0xf2f2f2, hair: 0xd8b060, hat: "long", gear: "hoodie", w: 1 },
   cop: { skin: SK[0], top: 0x2f56a0, arm: 0x2f56a0, leg: 0x1d2b4a, shoe: 0x14161c, hair: 0x3a2a1c, hat: "cop", gear: "belt", weapon: "baton" },
   riot: { skin: SK[1], top: 0x20283a, arm: 0x20283a, leg: 0x181e2c, shoe: 0x101218, hair: 0x222222, hat: "visor", gear: "armor", weapon: "baton", shield: true, w: 1.12, s: 1.04 },
   chief: { skin: SK[0], top: 0x1c2f63, arm: 0x1c2f63, leg: 0x141f3d, shoe: 0x0e0e12, hair: 0x8a8a8a, hat: "chief", gear: "medals", weapon: "bigbaton", stache: 1, w: 1.35, s: 1.18 },
@@ -169,8 +172,8 @@ export class Fighter {
   }
   hold(k) { this.hand.clear(); this.weapon = k; if (!k) return; const m = new THREE.Mesh(weaponGeo(k), bodyMat); m.castShadow = true; this.hand.add(m); }
   setMood(k) { if (k !== this.mood) { this.mood = k; this.face.material = faceMat(this.id, k); } }
-  play(keys, dur) { this.anim = { keys, dur, t: 0 }; }
-  stop() { this.anim = null; }
+  play(keys, dur) { this.pn = (this.pn || 0) + 1; this.anim = { keys, dur, t: 0 }; }
+  stop() { if (this.anim) this.pn = (this.pn || 0) + 1; this.anim = null; }
   hit(red) { this.flash = .09; for (const m of this.meshes) m.material = red ? redMat : flashMat; }
   update(dt, t) {
     if (this.flash > 0 && (this.flash -= dt) <= 0) for (const m of this.meshes) m.material = bodyMat;
